@@ -45,7 +45,22 @@ claude plugin install factory-core@factory
 
 Product repos pin the marketplace to a commit in `.claude/settings.json`
 rather than following `main`, so a factory change only reaches a product
-after a reviewed pin bump.
+after a reviewed pin bump. To put a repo on the factory, copy in
+[`templates/product-repo/`](templates/product-repo) and follow its README.
+
+### The pipeline
+
+```
+issue + factory:go ─▶ planner ─▶ plan comment ─▶ factory:plan-approved (human)
+   ─▶ implementer (tests first, guard hooks, stop gate) ─▶ draft PR
+   ─▶ reviewer (read-only, fresh context) ─▶ CI + oracle-diff ─▶ human merges ─▶ retro
+```
+
+Runs happen in the product repo's Actions via the reusable
+[`agent-run.yml`](.github/workflows/agent-run.yml): sandboxed, budget-capped,
+with a single-repo GitHub App token and the factory loaded from a pinned
+commit. Locally, the same skills run in any Claude Code session:
+`/factory-core:run-issue 42`.
 
 ## Develop it
 
