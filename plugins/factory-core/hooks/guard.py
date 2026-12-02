@@ -76,8 +76,7 @@ TESTS = [
 
 # Things whose disappearance from a test file means the oracle got weaker.
 STRENGTH = [
-    re.compile(r"\bassert\w*!?\s*\("),
-    re.compile(r"\bassert\w*!"),
+    re.compile(r"\bassert\w*(?:!|\s*\()"),  # assert!, assert_eq!, assert(...)
     re.compile(r"#\[\s*(tokio::)?test\b"),
     re.compile(r"\bproptest!\s*\{"),
     re.compile(r"\.(success|failure|code|stdout|stderr)\s*\("),  # assert_cmd
