@@ -3,3 +3,4 @@ target/
 *.log
 tmp/
 evals/results/
+__pycache__/
