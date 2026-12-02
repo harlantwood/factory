@@ -369,10 +369,9 @@ that further.
   a merged change*, from the factory's own identity.
 - **`agentClaims` are self-reported.** The model and run URL come from text
   the agent wrote. Only the facts GitHub reports are observed.
-- **The `trust` binary is cached** (`actions/cache`, exact key per rev, no
-  `restore-keys`). Cache entries are immutable once written, but a job on the
-  default branch could, in principle, write that key first. Drop the cache
-  step if that risk matters more than ~2 minutes of build time.
+- **The `trust` binary is built fresh in the signing job, never cached.** A
+  job on the default branch could write a cache entry first and plant a
+  binary that runs next to the key; ~2 minutes of build time is the price.
 - **Ratings need a home.** `autonomy-score.py` reads any files you point it
   at; this PR does not create a shared `ratings/` folder or publish atoms
   anywhere.

@@ -143,18 +143,9 @@ jobs:
           path: factory
           persist-credentials: false
 
-      # Exact key, no restore-keys: cache entries are immutable, so an entry
-      # can't be swapped once written. See "Limitations" in the doc for the
-      # residual cache-poisoning risk.
-      - name: Restore the trust CLI
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/bin/trust
-          key: factory-trust-cli-${{ runner.os }}-${{ runner.arch }}-${{ inputs.trust_rev }}
-
+      # No cache in the job that holds the key: a poisoned cache entry would
+      # run attacker code next to the secret. Building takes ~2 minutes.
       - name: Install the trust CLI
-        if: steps.cache.outputs.cache-hit != 'true'
         env:
           TRUST_REV: ${{ inputs.trust_rev }}
         run: |
