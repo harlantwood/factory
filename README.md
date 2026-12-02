@@ -31,7 +31,7 @@ This repo is a [Claude Code plugin marketplace](https://code.claude.com/docs/en/
 | Plugin | What it holds |
 |---|---|
 | [`factory-core`](plugins/factory-core) | The pipeline, the self-improvement loop, and guard hooks |
-| [`rust-cli`](plugins/rust-cli) | Rust CLI craft: build, verify, try out, UX review |
+| [`rust-cli`](plugins/rust-cli) | Rust CLI craft: layered verification, trycmd transcripts, mutation triage, clig.dev UX review, dogfooding, VC conformance |
 | [`trust-ecosystem`](plugins/trust-ecosystem) | W3C VC 2.0, DIDs, Trust over IP, and other trust-tech knowledge |
 
 Design notes: [threat model](docs/threat-model.md), [etiquette](docs/etiquette.md).
