@@ -84,10 +84,10 @@ else
   echo "warning: shellcheck not installed; skipping" >&2
 fi
 
-# 6. Hook tests, if any.
-for t in plugins/*/hooks/test/*.sh; do
+# 6. Hook and script tests, if any. A test that needs a missing tool skips itself.
+for t in plugins/*/hooks/test/*.sh scripts/test/*.sh; do
   [ -e "$t" ] || continue
-  bash "$t" || err "hook test failed: $t"
+  bash "$t" || err "test failed: $t"
 done
 
 # 7. Claude Code's own validator, when available.

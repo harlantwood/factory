@@ -34,7 +34,8 @@ This repo is a [Claude Code plugin marketplace](https://code.claude.com/docs/en/
 | [`rust-cli`](plugins/rust-cli) | Rust CLI craft: build, verify, try out, UX review |
 | [`trust-ecosystem`](plugins/trust-ecosystem) | W3C VC 2.0, DIDs, Trust over IP, and other trust-tech knowledge |
 
-Design notes: [threat model](docs/threat-model.md), [etiquette](docs/etiquette.md).
+Design notes: [threat model](docs/threat-model.md), [etiquette](docs/etiquette.md),
+[dogfooding Trust Graph](docs/dogfood-trust-graph.md) (provenance and earned autonomy).
 
 ## Use it
 
