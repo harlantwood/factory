@@ -45,6 +45,7 @@ FROZEN = [
     "**/CODEOWNERS",
     ".factory/**",
     "evals/**",
+    "**/evals/**",
     "**/tests/vectors/**",
     "**/test-vectors/**",
     "**/testdata/golden/**",

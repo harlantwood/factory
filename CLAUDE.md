@@ -12,14 +12,16 @@ the factory's code never lives in a product repo.
   retro), the self-improvement loop, and guard hooks.
 - `plugins/rust-cli/`: Rust CLI craft: build, test, try out, UX review.
 - `plugins/trust-ecosystem/`: trust-ecosystem knowledge (VC 2.0, DIDs, ToIP …).
-- `evals/`: the factory's own benchmark. **Frozen**: see below.
+- `plugins/factory-core/evals/`: the factory's own benchmark (`claude plugin eval`). **Frozen**: see below.
 - `templates/`: files a product repo copies in to adopt the factory.
 - `docs/`: the research report (GitHub Pages) and design notes.
-- `learnings/`: append-only log of lessons from factory runs.
+- `learnings/`: append-only log of lessons from factory runs (`retro` skill).
+- `docs/autonomy.md`: the autonomy ladder and each task class's current rung.
+- `scripts/`: `validate.sh`, `oracle-diff.py`, `ab-eval.sh` (A/B on the benchmark), `scorecard.py`.
 
 ## Rules
 
-- **Never edit `evals/`** in the same PR as the skills it measures. The
+- **Never edit `evals/`** (`plugins/*/evals/`) in the same PR as the skills it measures. The
   evaluator must stay out of reach of the thing being evaluated. Changes to
   `evals/` go in their own PR, reviewed by a human.
 - **Every change to the factory is a PR** that a human merges. The factory

@@ -49,6 +49,7 @@ expect deny  protect-oracle "$(ev Write 'file_path=@crates/core/build.rs' 'conte
 expect deny  protect-oracle "$(ev Edit 'file_path=@crates/cli/tests/snapshots/x.snap' 'old_string=a' 'new_string=b')"
 expect deny  protect-oracle "$(ev Edit 'file_path=@CLAUDE.md' 'old_string=a' 'new_string=b')"
 expect deny  protect-oracle "$(ev Write 'file_path=@evals/task1/case.yaml' 'content=x')"
+expect deny  protect-oracle "$(ev Edit 'file_path=@plugins/factory-core/evals/plan/case.yaml' 'old_string=a' 'new_string=b')"
 expect deny  protect-oracle "$(ev Edit 'file_path=@crates/core/tests/properties.proptest-regressions' 'old_string=a' 'new_string=')"
 
 # --- ordinary code is fine

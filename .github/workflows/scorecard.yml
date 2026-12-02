@@ -1,0 +1,20 @@
+# Weekly scorecard of factory PRs in product repos (public data, read-only).
+name: scorecard
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scorecard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scorecard.py --days 30 | tee -a "$GITHUB_STEP_SUMMARY"
