@@ -1,0 +1,12 @@
+{
+  "name": "trust-ecosystem",
+  "description": "Trust-ecosystem knowledge for Trust Graph: W3C Verifiable Credentials 2.0, DIDs (did:key, did:webvh), Bitstring Status List, Trust over IP (TSP, TRQP, KERI), LinkedClaims, Reputons, Nostr and AT Protocol trust signals.",
+  "version": "0.1.0",
+  "author": {
+    "name": "harlantwood",
+    "url": "https://github.com/harlantwood"
+  },
+  "homepage": "https://github.com/harlantwood/factory",
+  "repository": "https://github.com/harlantwood/factory",
+  "license": "Apache-2.0"
+}

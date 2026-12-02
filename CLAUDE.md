@@ -1,0 +1,33 @@
+# Factory: working on the factory itself
+
+This repo is a **Claude Code plugin marketplace** that holds an autonomous,
+self-improving software factory for [Trust Graph](https://trustgraph.net).
+Product repos (first: `trustgraph/trustgraph-rust-cli`) install these plugins;
+the factory's code never lives in a product repo.
+
+## Layout
+
+- `.claude-plugin/marketplace.json`: the marketplace (name `factory`).
+- `plugins/factory-core/`: the pipeline (backlog → spec → build → verify → PR →
+  retro), the self-improvement loop, and guard hooks.
+- `plugins/rust-cli/`: Rust CLI craft: build, test, try out, UX review.
+- `plugins/trust-ecosystem/`: trust-ecosystem knowledge (VC 2.0, DIDs, ToIP …).
+- `evals/`: the factory's own benchmark. **Frozen**: see below.
+- `templates/`: files a product repo copies in to adopt the factory.
+- `docs/`: the research report (GitHub Pages) and design notes.
+- `learnings/`: append-only log of lessons from factory runs.
+
+## Rules
+
+- **Never edit `evals/`** in the same PR as the skills it measures. The
+  evaluator must stay out of reach of the thing being evaluated. Changes to
+  `evals/` go in their own PR, reviewed by a human.
+- **Every change to the factory is a PR** that a human merges. The factory
+  never merges its own changes.
+- Small, incremental edits to skills beat rewrites (rewrites erode hard-won
+  detail). Say *why* in the PR, citing the learning or eval result behind it.
+- Keep `SKILL.md` files short; put detail in `references/` next to them
+  (progressive disclosure).
+- Run `scripts/validate.sh` before pushing. CI runs it too.
+- Plugin versions follow semver; bump `version` in a plugin's `plugin.json`
+  when its behavior changes, and tag releases with `claude plugin tag`.
