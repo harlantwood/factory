@@ -1,9 +1,14 @@
 # Factory: working on the factory itself
 
 This repo is a **Claude Code plugin marketplace** that holds an autonomous,
-self-improving software factory for [Trust Graph](https://trustgraph.net).
-Product repos (first: `trustgraph/trustgraph-rust-cli`) install these plugins;
-the factory's code never lives in a product repo.
+self-improving software factory. Product repos install these plugins; the
+factory's code never lives in a product repo.
+
+**The factory is project-agnostic.** Nothing here is specific to any one
+product: no product names, crate names, domain knowledge or real-project
+examples. A product repo brings in the factory and overrides or complements
+its skills with its own (in its `.claude/skills/` and `CLAUDE.md`). Examples
+and fixtures use a made-up project.
 
 ## Layout
 
@@ -11,10 +16,9 @@ the factory's code never lives in a product repo.
 - `plugins/factory-core/`: the pipeline (backlog → spec → build → verify → PR →
   retro), the self-improvement loop, and guard hooks.
 - `plugins/rust-cli/`: Rust CLI craft: build, test, try out, UX review.
-- `plugins/trust-ecosystem/`: trust-ecosystem knowledge (VC 2.0, DIDs, ToIP …).
 - `evals/`: the factory's own benchmark. **Frozen**: see below.
 - `templates/`: files a product repo copies in to adopt the factory.
-- `docs/`: the research report (GitHub Pages) and design notes.
+- `docs/`: design notes and research.
 - `learnings/`: append-only log of lessons from factory runs.
 
 ## Rules
