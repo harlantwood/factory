@@ -2,8 +2,8 @@
 
 An autonomous, self-improving software factory, packaged as Claude Code plugins.
 
-📊 **[Read the research report](https://harlantwood.github.io/factory/)**: what
-the best software factories do, and the decisions behind this one.
+📊 **[Research](docs/research/)**: what the best software factories do, and
+how they improve themselves.
 
 The factory plans, builds, tests and proposes changes to the product repos
 that adopt it. It also improves its own skills and processes, under human
