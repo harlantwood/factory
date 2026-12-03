@@ -11,9 +11,9 @@ This project accepts AI-assisted contributions under these rules.
 - **Tests are append-only.** Don't weaken, skip or re-baseline existing
   tests, snapshots or vectors to make a change pass. CI's `oracle-diff` job
   checks this.
-- **Signing code is human-gated.** Changes to credential, key,
-  canonicalization or content-ID code need a maintainer's sign-off and the
-  `spec-change` label.
+- **Sensitive code is human-gated.** Changes to the paths in
+  `.factory/frozen-paths` (e.g. signing or crypto code) need a maintainer's
+  sign-off and the `spec-change` label.
 
 ## The factory
 

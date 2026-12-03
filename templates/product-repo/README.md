@@ -1,8 +1,9 @@
 # Adopting the factory in a product repo
 
 The files in this folder are the **spoke**: the thin layer a product repo
-keeps. They are written for `trustgraph/trustgraph-rust-cli`; adjust paths
-for other repos. Everything else stays in the factory.
+keeps. They assume a Rust workspace; fill in the `<placeholders>` and the
+project's sensitive paths. Everything else stays in the factory, and
+project-specific skills go in the product repo's own `.claude/skills/`.
 
 | File | Purpose |
 |---|---|

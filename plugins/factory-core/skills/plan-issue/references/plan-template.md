@@ -12,7 +12,7 @@
 - [ ] AC3: <property that must hold for all inputs>.
 
 ### Design
-- <Where the logic lives. For Trust Graph: protocol logic in `trustgraph-core` (no I/O), CLI parsing and I/O in `trustgraph-cli`.>
+- <Where the logic lives. Follow the crate map in the product's CLAUDE.md.>
 - <Data shapes, with a JSON example if output changes.>
 - <Alternatives considered, one line each.>
 
@@ -21,7 +21,7 @@
 - `crates/…/tests/….rs`: new tests for AC1–AC3
 
 ### Test plan (verification layers)
-- L1 fast gates: fmt, clippy `-D warnings`, tests, core purity
+- L1 fast gates: fmt, clippy `-D warnings`, tests, the project's stop-gate checks
 - L3 mutants: `cargo mutants --in-diff` must leave no missed mutants in core
 - L4 behavior: transcript `tests/cmd/<name>.md` for AC1–AC2
 - L5 independent: <only if signed output changes>
