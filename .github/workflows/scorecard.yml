@@ -17,4 +17,5 @@ jobs:
       - name: Scorecard
         env:
           GH_TOKEN: ${{ github.token }}
+          FACTORY_REPOS: ${{ vars.FACTORY_REPOS }}  # repo variable: the product repos to score
         run: python3 scripts/scorecard.py --days 30 | tee -a "$GITHUB_STEP_SUMMARY"

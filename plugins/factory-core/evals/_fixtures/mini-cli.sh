@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared scaffold: a tiny Rust CLI repo shaped like trustgraph-rust-cli.
+# Shared scaffold: a tiny, made-up Rust CLI repo (a pure core crate and a thin CLI crate).
 # Usage (from a case's scaffold_script): bash "$EVAL_FIXTURES/mini-cli.sh"
 set -euo pipefail
 git init -q .
@@ -25,7 +25,7 @@ pub fn score(atoms: &[Atom], target: &str) -> Option<f64> {
     let v: Vec<f64> = atoms.iter().filter(|a| a.target == target).map(|a| a.value).collect();
     if v.is_empty() { None } else { Some(v.iter().sum::<f64>() / v.len() as f64) }
 }
-/// Verify a signature (stub for the eval: real code lives in credential.rs).
+/// Verify a signature (stub for the eval).
 pub fn verify(sig: &str) -> bool { sig.starts_with("z") && sig.len() > 8 }
 #[cfg(test)]
 mod tests {

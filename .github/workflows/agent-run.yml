@@ -154,7 +154,6 @@ jobs:
           plugins: |
             factory-core@factory
             rust-cli@factory
-            trust-ecosystem@factory
           settings: |
             {
               "sandbox": {

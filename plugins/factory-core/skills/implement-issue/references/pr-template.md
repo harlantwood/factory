@@ -12,7 +12,7 @@ Closes #<issue>
 ## Verification
 | Layer | Result |
 |---|---|
-| L1 fast gates (fmt, clippy, tests, purity) | ✅ <command> |
+| L1 fast gates (fmt, clippy, tests, stop-gate) | ✅ <command> |
 | L3 mutants on diff | ✅ 0 missed / ⚠️ <n> missed: <why> / not run: <why> |
 | L4 transcripts / snapshots | ✅ new: <paths> |
 | L5 independent verification | n/a / ✅ |

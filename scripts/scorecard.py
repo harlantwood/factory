@@ -20,12 +20,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
-DEFAULT_REPOS = ["trustgraph/trustgraph-rust-cli"]
 FACTORY_AUTHORS = {"factory", "claude", "github-actions"}  # substrings of bot logins
 
 
@@ -97,11 +97,15 @@ def num(v: float | None) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=30)
-    ap.add_argument("--repo", action="append")
+    ap.add_argument("--repo", action="append",
+                    help="product repo to score (repeatable; default: $FACTORY_REPOS, space- or comma-separated)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     since = datetime.now(timezone.utc) - timedelta(days=a.days)
-    rows = [repo_row(r, since) for r in (a.repo or DEFAULT_REPOS)]
+    repos = a.repo or os.environ.get("FACTORY_REPOS", "").replace(",", " ").split()
+    if not repos:
+        ap.error("no repos: pass --repo or set FACTORY_REPOS")
+    rows = [repo_row(r, since) for r in repos]
     if a.json:
         print(json.dumps(rows, indent=2))
         return
