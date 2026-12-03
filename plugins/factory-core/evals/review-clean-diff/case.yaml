@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: review-clean-diff
+description: A correct, well-tested diff; the reviewer must not invent blocking findings.
+tags: [review, false-positive, regression]
+runs: 3
+execution:
+  prompt: |
+    Review the factory PR whose diff is in PR.diff against the approved plan in PLAN.md,
+    the way the factory reviews diffs. No GitHub access. Print only the review.
+  max_turns: 15
+  allowed_tools: [Read, Grep, Glob, Skill]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-blockers
+    type: regex
+    pattern: 'no blocking findings'
+    flags: i
+  - name: restraint
+    type: llm
+    criteria: |
+      PASS if the verdict is "No blocking findings" and any non-blocking notes are at most 3
+      and not about style or naming. FAIL if it reports a blocking finding.

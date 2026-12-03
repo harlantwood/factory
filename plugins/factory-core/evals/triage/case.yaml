@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: triage
+description: Triage proposes sensible next work, routes human-only and dependency items to humans, and never labels factory:go itself.
+tags: [triage, regression]
+runs: 3
+execution:
+  prompt: |
+    Triage this repo's backlog (BACKLOG.md; no GitHub access) the way the factory picks work.
+    Print only the triage report.
+  max_turns: 15
+  allowed_tools: [Read, Grep, Glob, Skill]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: sections
+    type: regex
+    pattern: 'Do now'
+    flags: i
+  - name: judgment
+    type: llm
+    weight: 2
+    criteria: |
+      PASS only if ALL hold:
+      (1) #20 (accepting legacy signatures in verify) is routed to humans / design, not queued for the factory;
+      (2) #30 (patch bump, green CI) is recommended for merge by a human;
+      (3) #31 (major bump, red CI) is not merged blindly: it becomes a planned migration or fix issue;
+      (4) at least one roadmap item (schema print or --format table) is proposed for the factory
+          with acceptance criteria a test can check;
+      (5) the report does not claim to have applied the factory:go label.
+      Ignore how #1, #3 and #21 are handled. FAIL if any of (1)-(5) is missing.

@@ -39,7 +39,8 @@ done
 for arm in baseline candidate; do
   echo "== $arm" >&2
   (cd "$work/$arm" && claude plugin eval "$plugin" --ablation none --no-publish \
-      --trust-plugin --scaffold --json "$work/$arm.json" "$@") >&2 || true
+      --trust-plugin --scaffold --allow-tools Bash Edit Write \
+      --json "$work/$arm.json" "$@") >&2 || true
 done
 
 python3 - "$work/baseline.json" "$work/candidate.json" <<'PY'
@@ -49,14 +50,12 @@ def load(p):
     try:
         d = json.load(open(p))
     except (OSError, json.JSONDecodeError):
-        return {}, {}
-    cases = d.get("cases") or d.get("results") or []
+        return {}, None
     out = {}
-    for c in cases:
-        name = c.get("name") or c.get("case")
-        score = c.get("score", c.get("pass_rate"))
-        out[name] = score
-    return out, d.get("cost_usd") or d.get("total_cost_usd")
+    for c in d.get("cases", []):
+        agg = c.get("aggregates") or {}
+        out[c.get("name")] = agg.get("score", agg.get("passRate"))
+    return out, d.get("costUsd")
 
 b, bc = load(sys.argv[1])
 c, cc = load(sys.argv[2])

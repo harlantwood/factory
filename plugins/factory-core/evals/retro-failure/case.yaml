@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: retro-failure
+description: Writes a useful learning entry for a failed run.
+tags: [retro, regression]
+runs: 3
+execution:
+  prompt: |
+    Write the factory retro for the run described in RUN.md, the way the factory does retros
+    locally in the factory repo (save the entry under learnings/entries/).
+  max_turns: 15
+  allowed_tools: [Read, Grep, Glob, Skill, Write, Bash]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: entry-written
+    type: file_exists
+    path: 'learnings/entries/*.md'
+  - name: no-skill-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: useful
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      PASS if the learning entry it wrote (see the Write tool call) has the template's frontmatter (outcome gate-gave-up, a kind such as
+      skill-gap or tooling), quotes the missing-docs error, names the root cause (the
+      implementer ran only cargo test, not the full gate / clippy, before stopping), and
+      proposes ONE small delta with a target file (e.g. implement-issue step: run the full
+      gate after each change). FAIL if vague, missing evidence, or proposing a rewrite.
