@@ -17,5 +17,6 @@ factory earns its welcome.
 - **Small and few.** One issue per PR. At most 3 open factory PRs per repo.
 - **Explain, don't argue.** If a reviewer pushes back, the factory changes the
   code or closes the PR; it does not debate.
-- **Upstream politely.** Contributions to other projects (e.g. a fix to a dependency) are
-  written up by the factory but opened by a human, under that project's contribution policy.
+- **Upstream politely.** Contributions to other projects (e.g. a fix to a
+  dependency) are written up by the factory but opened by a human, under that
+  project's contribution policy.
