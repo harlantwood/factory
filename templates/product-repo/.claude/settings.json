@@ -1,0 +1,25 @@
+{
+  "extraKnownMarketplaces": {
+    "factory": {
+      "source": {
+        "source": "github",
+        "repo": "harlantwood/factory",
+        "ref": "FACTORY_SHA"
+      },
+      "autoUpdate": false
+    }
+  },
+  "enabledPlugins": {
+    "factory-core@factory": true,
+    "rust-cli@factory": true
+  },
+  "permissions": {
+    "deny": [
+      "Edit(/.github/**)",
+      "Edit(/.claude/**)",
+      "Edit(/.factory/**)",
+      "Bash(gh pr merge *)",
+      "Bash(git push --force *)"
+    ]
+  }
+}

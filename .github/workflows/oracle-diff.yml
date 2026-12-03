@@ -1,0 +1,45 @@
+# Reusable workflow: fail PRs that weaken the oracle.
+#
+# Runs scripts/oracle-diff.py from a pinned factory commit (never from the PR
+# branch) over the PR's diff. Frozen-path changes pass only when a human has
+# applied the `spec-change` label.
+#
+#   jobs:
+#     oracle-diff:
+#       uses: harlantwood/factory/.github/workflows/oracle-diff.yml@<sha>
+#       with: { factory_ref: <same sha> }
+name: oracle-diff
+
+on:
+  workflow_call:
+    inputs:
+      factory_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  oracle-diff:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: harlantwood/factory
+          ref: ${{ inputs.factory_ref }}
+          path: .factory-src
+          persist-credentials: false
+      - name: Check the diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SPEC_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'spec-change') }}
+        run: |
+          flags=""
+          if [ "$SPEC_CHANGE" = "true" ]; then flags="--allow-frozen"; fi
+          python3 .factory-src/scripts/oracle-diff.py "$BASE" HEAD $flags

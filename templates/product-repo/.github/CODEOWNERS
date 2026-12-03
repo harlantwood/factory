@@ -1,0 +1,13 @@
+# Humans own the oracle, the sensitive code and the agent config.
+# Replace @maintainer with real owners and add the project's sensitive paths.
+*                     @maintainer
+/.github/             @maintainer
+/.claude/             @maintainer
+/.factory/            @maintainer
+/CLAUDE.md            @maintainer
+/AGENTS.md            @maintainer
+/crates/*/tests/      @maintainer
+/tests/               @maintainer
+/deny.toml            @maintainer
+/Cargo.lock           @maintainer
+# /crates/<core>/src/keys.rs  @maintainer

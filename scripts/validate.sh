@@ -85,10 +85,15 @@ else
 fi
 
 # 6. Hook tests, if any.
-for t in plugins/*/hooks/test/*.sh; do
+for t in plugins/*/hooks/test/*.sh scripts/test/*.sh; do
   [ -e "$t" ] || continue
   bash "$t" || err "hook test failed: $t"
 done
+
+# 6b. Workflow lint, when available.
+if command -v actionlint >/dev/null; then
+  actionlint .github/workflows/*.yml templates/*/.github/workflows/*.yml || fail=1
+fi
 
 # 7. Claude Code's own validator, when available.
 if command -v claude >/dev/null; then

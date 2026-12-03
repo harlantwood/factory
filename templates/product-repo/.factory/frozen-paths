@@ -1,0 +1,7 @@
+# Extra frozen globs for this repo, on top of the factory's defaults.
+# The factory's agents can't edit these; CI's oracle-diff fails PRs that do
+# unless a human applies the `spec-change` label.
+# Examples: signing and crypto code, schemas, install scripts.
+# crates/<core>/src/keys.rs
+# schema/**
+install.sh
