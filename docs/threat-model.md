@@ -10,7 +10,7 @@ job must lack at least one leg.**
 | Asset | Why it matters |
 |---|---|
 | The oracle: tests, vectors, snapshots, `evals/`, CI config | If the agent can edit its judge, every green check is meaningless (reward hacking) |
-| Signing code and keys (`did:key`, provenance key) | A loosened signature check ships a backdoored signer |
+| Signing code and keys (product signing code, provenance key) | A loosened signature check ships a backdoored signer |
 | Tokens: GitHub App token, Anthropic key | Exfiltration lets an attacker act as the factory |
 | `main` of every product repo | Merges are the release gate |
 | The factory itself (`plugins/`, hooks) | A pushed hook runs in every product repo that pins it |
