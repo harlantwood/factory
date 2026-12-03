@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Writes one structured learning entry after a factory run (success or failure): symptom, root cause, the factory change it suggests, and evidence. Never edits skills directly. Use at the end of every run-issue, after a human rejects or reworks a factory PR, or when asked for a factory retro.
+description: "Writes one structured learning entry after a factory run (success or failure): symptom, root cause, the factory change it suggests, and evidence. Never edits skills directly. Use at the end of every run-issue, after a human rejects or reworks a factory PR, or when asked for a factory retro."
 ---
 
 # Retro: one run, one learning

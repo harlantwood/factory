@@ -1,6 +1,6 @@
 ---
 date: YYYY-MM-DD
-repo: trustgraph/trustgraph-rust-cli
+repo: <owner>/<repo>
 issue: 0
 pr: 0                 # 0 if no PR
 run: <run URL or "local">

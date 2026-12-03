@@ -27,8 +27,8 @@ description: Implements one approved factory plan test-first on a factory/* bran
 ## 3. Code
 
 - Smallest change that meets the criteria, in the plan's files only.
-- Follow the repo's architecture rules (Trust Graph: protocol logic in the
-  pure core, no I/O there; JSON/NDJSON in and out; standards over invention).
+- Follow the repo's architecture rules, from its CLAUDE.md and project
+  skills.
 - No new dependencies unless the plan names them. If you add one, say why in
   the PR (the dep-change hook will remind you).
 

@@ -11,7 +11,7 @@ human merges them.
 |---|---|---|---|
 | **0 Supervised** | Labels `factory:go`, approves the plan, reviews and merges | Plans, builds, opens draft PRs | Default |
 | **1 Auto-plan** | Merges | Self-approves its own plan | ≥ 10 merged runs in the class, merge rate ≥ 80%, no reverts, no oracle-touch attempts |
-| **2 Auto-merge** | Spot-checks; owns the outer loop | Merges green PRs that touch no frozen path | ≥ 20 consecutive merges without rework or revert, holdouts green, Trust Graph lens score ≥ 0.85 |
+| **2 Auto-merge** | Spot-checks; owns the outer loop | Merges green PRs that touch no frozen path | ≥ 20 consecutive merges without rework or revert, holdouts green |
 | **Never** | Always | — | Signing/crypto code, test vectors, schema, `.github/`, `.claude/`, `.factory/`, `deny.toml`, releases, the factory itself |
 
 **Demotion is automatic:** a revert, an escaped defect, a hidden-holdout
