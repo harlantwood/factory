@@ -1,0 +1,86 @@
+# The outer loop: once a week, turn learnings into a measured factory PR.
+#
+# Needs, in this repo: ANTHROPIC_API_KEY, FACTORY_APP_ID, FACTORY_APP_PRIVATE_KEY
+# (the factory's GitHub App, installed on this repo with contents/PR write, and
+# on product repos with actions:read so run artifacts can be harvested).
+# The PR it opens is reviewed by the factory-guard agent and merged by a human.
+name: curator
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Baseline tag for the A/B (default: latest factory-v* tag)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curator
+  cancel-in-progress: false
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.FACTORY_APP_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 0
+
+      - name: Pick the baseline
+        id: base
+        env:
+          INPUT: ${{ inputs.baseline }}
+        run: |
+          base="$INPUT"
+          if [ -z "$base" ]; then base=$(git tag --list 'factory-v*' --sort=-v:refname | head -1); fi
+          if [ -z "$base" ]; then base=origin/main; fi
+          echo "ref=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Install sandbox dependencies
+        run: sudo apt-get update -q && sudo apt-get install -yq bubblewrap socat
+
+      - name: Curate
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ steps.app-token.outputs.token }}
+          plugin_marketplaces: ./
+          plugins: factory-core@factory
+          prompt: |
+            Use the factory-core:curate-learnings skill on this repository.
+            Baseline for the A/B: ${{ steps.base.outputs.ref }}. Benchmark: origin/main.
+            Open at most one PR, labeled factory:curation, on a factory/curate-* branch.
+            If no cluster qualifies, open nothing and write a one-paragraph summary instead.
+          settings: |
+            {
+              "sandbox": {
+                "enabled": true,
+                "failIfUnavailable": true,
+                "allowUnsandboxedCommands": false,
+                "network": { "allowedDomains": ["github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com"] }
+              },
+              "permissions": {
+                "deny": ["Edit(/plugins/factory-core/evals/**)", "Edit(/.github/**)", "Bash(gh pr merge *)"]
+              }
+            }
+          claude_args: >-
+            --max-turns 120
+            --max-budget-usd 25
+            --permission-mode acceptEdits
+            --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "Skill"
+            "Bash(git *)" "Bash(gh pr *)" "Bash(gh run *)" "Bash(gh issue *)" "Bash(gh label *)"
+            "Bash(scripts/ab-eval.sh *)" "Bash(scripts/scorecard.py *)" "Bash(scripts/validate.sh)"
+            "Bash(claude plugin eval *)" "Bash(ls *)" "Bash(cat *)" "Bash(jq *)" "Bash(mkdir *)"
