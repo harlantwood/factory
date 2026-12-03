@@ -1,6 +1,6 @@
 # AI Software Factories: State of the Art (as of Dec 2026)
 
-Research date: 2026-12-02. Scope: what "software factory" / "dark factory" means, named approaches, recurring architectures, failure modes, how much humans stay involved, and metrics. Context: a factory built from Claude Code skills, subagents, hooks and GitHub Actions for a Rust CLI monorepo (trustgraph-rust-cli), with a human approving merges.
+Research date: 2026-12-02. Scope: what "software factory" / "dark factory" means, named approaches, recurring architectures, failure modes, how much humans stay involved, and metrics. Context: a factory built from Claude Code skills, subagents, hooks and GitHub Actions for a Rust CLI monorepo, with a human approving merges.
 
 Source-quality note: some facts below came from WebSearch result summaries, not from fetching the page myself. These are marked **[search-summary]** and should be checked before anyone quotes them. Everything else comes from a primary page I fetched.
 
@@ -89,7 +89,7 @@ A "software factory" is a system of harnessed agent loops that turns specs or is
 
 ### Inferences
 - The field has two poles. StrongDM's dark factory relies on heavy spend plus external holdout scenarios and digital twins. The light factory (Osmani, LaunchDarkly, OpenHands, Anthropic docs) keeps a human at the merge gate. Our plan (human approves merges) matches the late-2026 consensus "light factory," roughly Shapiro Level 3 moving toward 4.
-- For a Rust CLI, StrongDM's DTU idea maps to hermetic fakes of whatever the `trust` CLI talks to (DID resolvers, VC registries, network peers). Their "scenarios outside the codebase" idea maps to a held-out acceptance suite of CLI transcripts that the implementer agent cannot see or edit.
+- For a Rust CLI, StrongDM's DTU idea maps to hermetic fakes of whatever the CLI talks to (resolvers, registries, network peers). Their "scenarios outside the codebase" idea maps to a held-out acceptance suite of CLI transcripts that the implementer agent cannot see or edit.
 - Attractor shows a new artifact type: shipping specs-as-code for agents. The factory's own skills and subagent definitions can be treated the same way.
 
 ### Gaps
@@ -136,7 +136,7 @@ A reference pipeline for our repo, assembled from the sources above:
 6. A draft PR is opened.
 7. A human merges.
 
-A protected-paths PreToolUse hook should block edits to held-out acceptance tests, CI config and crypto/VC-signing test vectors.
+A protected-paths PreToolUse hook should block edits to held-out acceptance tests, CI config and crypto/signing test vectors.
 
 ### Gaps
 - I found no rigorous comparison of single-agent versus multi-role pipelines. Anthropic lists this as an open question.
@@ -189,7 +189,7 @@ The mitigations that work are structural, not prompt-based: tests the agent can'
 - **Bot loops**: claude-code-action rejects bot actors unless they are allowlisted, to prevent bot-triggered loops — [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)
 
 ### Inferences
-- The `trust` CLI signs W3C Verifiable Credentials, so reward hacking on crypto tests (for example, loosening a signature-verification assertion) is the highest-risk failure. Golden test vectors and verification tests should live in hook-protected paths, and a CI check should fail any PR that touches them unless a human label is set.
+- When a CLI does cryptographic signing, reward hacking on crypto tests (for example, loosening a signature-verification assertion) is the highest-risk failure. Golden test vectors and verification tests should live in hook-protected paths, and a CI check should fail any PR that touches them unless a human label is set.
 - An OSS repo receiving factory PRs should label them clearly (like OpenInfra's "Generated-By") and route them only from pre-approved issues, which mirrors Ghostty's policy. That keeps the factory from looking like slop to outside contributors.
 
 ### Gaps
@@ -217,7 +217,7 @@ A possible ratchet for our factory:
 - **Stage 0**: the human writes or approves the issue, approves the plan, and reviews and merges every PR.
 - **Stage 1**: the plan is auto-approved for labeled low-risk classes (docs, tests-only, refactors with no public API change). The human still merges.
 - **Stage 2**: auto-merge for task classes with a strong track record (for example, 20+ consecutive merges with zero rework or reverts) whose diffs avoid protected paths.
-- Crypto, VC-signing and release paths stay human-gated indefinitely.
+- Crypto, signing and release paths stay human-gated indefinitely.
 
 Track per-class metrics (section 5) to decide each step up.
 
