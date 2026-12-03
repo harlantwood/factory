@@ -1,0 +1,9 @@
+# A .toml case: exact control over stdin, stdout and stderr as separate files
+# (check-corrupted.stdin / .stdout / .stderr). Use it when stream separation
+# matters; .md cases merge stdout and stderr.
+#
+# check-corrupted.stdin is shared.json with "body" edited after export, so its
+# sha256 no longer matches. `notes check` must say so on stdout and exit 1.
+bin.name = "notes"
+args = ["check"]
+status.code = 1

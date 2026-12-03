@@ -1,24 +1,36 @@
 # shellcheck shell=bash
 # Record a CLI session as a trycmd-style markdown transcript, in a scratch home.
 #
-#   source rec.sh /path/to/session.md "Persona: new user"   # start a session
-#   rec trust key new                    # run one command and record it (trycmd-runnable)
-#   rec_sh 'trust atom -t x | trust add' # run a pipeline via bash; recorded as ```sh (trycmd skips it)
-#   note "friction: lens printed nothing and exited 0; no hint why"
+#   REC_BIN=notes REC_HOME_VAR=NOTES_HOME REC_UNSET=NOTES_NOTEBOOK \
+#     source rec.sh /path/to/session.md "Persona: new user"   # start a session
+#   rec notes add --title x              # run one command and record it (trycmd-runnable)
+#   rec_sh 'notes export | notes import' # run a pipeline via bash; recorded as ```sh (trycmd skips it)
+#   note "friction: list printed nothing and exited 0; no hint why"
 #
-# Isolation: HOME, TRUST_HOME and XDG dirs point into a fresh temp dir, TRUST_KEY
-# is unset, NO_COLOR=1. Absolute scratch paths are written as [ROOT], which is
-# what trycmd prints for its sandbox, so a promoted transcript matches.
+# Project knobs (the project's CLAUDE.md or a project skill says what to set):
+#   REC_BIN       the binary; its --version heads the transcript
+#   REC_HOME_VAR  env var naming the tool's data dir; set to $HOME/app if given
+#   REC_UNSET     space-separated env vars to clear, so the developer's setup
+#                 (profiles, tokens) can't leak into the session
+#
+# Isolation: HOME and XDG dirs (and REC_HOME_VAR) point into a fresh temp dir,
+# REC_UNSET vars are unset, NO_COLOR=1. Absolute scratch paths are written as
+# [ROOT], which is what trycmd prints for its sandbox, so a promoted transcript
+# matches.
 
 REC_FILE=${1:?usage: source rec.sh SESSION.md [TITLE]}
 REC_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/dogfood.XXXXXX")
-export HOME="$REC_ROOT/home" TRUST_HOME="$REC_ROOT/home/trust" NO_COLOR=1
+export HOME="$REC_ROOT/home" NO_COLOR=1
 export XDG_DATA_HOME="$HOME/.local/share" XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache"
-unset TRUST_KEY
+[ -n "${REC_HOME_VAR:-}" ] && export "$REC_HOME_VAR=$HOME/app"
+read -r -a _rec_unset <<<"${REC_UNSET:-}"
+[ "${#_rec_unset[@]}" -gt 0 ] && unset "${_rec_unset[@]}"
 mkdir -p "$HOME" "$REC_ROOT/work"
 cd "$REC_ROOT/work" || return 1
+if [ -z "${REC_BIN:-}" ]; then _rec_version="an unnamed binary (REC_BIN not set)"
+else _rec_version=$("$REC_BIN" --version 2>/dev/null) || _rec_version="no $REC_BIN on PATH"; fi
 printf '# %s\n\nRecorded %s with %s. Scratch root: [ROOT].\n\n' \
-  "${2:-Dogfood session}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(trust --version 2>/dev/null || echo 'no trust on PATH')" >"$REC_FILE"
+  "${2:-Dogfood session}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$_rec_version" >"$REC_FILE"
 
 _rec_scrub() { local s=$1; printf '%s' "${s//"$REC_ROOT"/[ROOT]}"; }
 

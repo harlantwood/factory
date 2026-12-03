@@ -1,20 +1,25 @@
-//! UX conventions (clig.dev plus the `trust` CLI's own), checked for every
-//! command in clap's tree. A new subcommand is covered automatically: there
-//! is nothing to opt into, and nothing to opt out of.
+//! UX conventions (clig.dev plus conventions for JSON-first CLIs), checked for
+//! every command in clap's tree. A new subcommand is covered automatically:
+//! there is nothing to opt into, and nothing to opt out of.
 //!
-//! Copy to `crates/trustgraph-cli/tests/ux_conventions.rs`. Uses only existing
-//! dev-dependencies (`assert_cmd`, `tempfile`). Rule IDs (U1…) match the clig-ux
-//! checklist. Run: `cargo test -p trustgraph-cli --test ux_conventions`.
+//! Copy to `crates/<cli-crate>/tests/ux_conventions.rs`, then set `BIN` and the
+//! env in `cli_cmd()` for your CLI (written here for `notes`, a made-up CLI).
+//! Dev-dependencies: `assert_cmd`, `tempfile`. Rule IDs (U1…) match the clig-ux
+//! checklist. Run: `cargo test -p <cli-crate> --test ux_conventions`.
 
 #![allow(clippy::unwrap_used)] // Panicking is how tests fail.
 
-// The CLI is a binary crate, so include its clap definition directly.
+// A binary-only crate: include its clap definition directly. (With a lib
+// target, `use <crate>::cli;` instead.)
 #[allow(dead_code, unreachable_pub)]
 #[path = "../src/cli.rs"]
 mod cli;
 
 use assert_cmd::Command as Bin;
 use clap::{Command, CommandFactory};
+
+/// The binary under test.
+const BIN: &str = "notes";
 
 /// Value-taking flags with these words in their name would put a secret in
 /// shell history and `ps`. Secrets come from stdin or a `--*-file` instead.
@@ -38,7 +43,7 @@ fn commands() -> Vec<(Vec<String>, Command)> {
 }
 
 fn name(path: &[String]) -> String {
-    if path.is_empty() { "trust".into() } else { format!("trust {}", path.join(" ")) }
+    if path.is_empty() { BIN.into() } else { format!("{BIN} {}", path.join(" ")) }
 }
 
 fn is_kebab(s: &str) -> bool {
@@ -49,9 +54,11 @@ fn is_kebab(s: &str) -> bool {
         && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-fn trust(home: &tempfile::TempDir) -> Bin {
-    let mut cmd = Bin::cargo_bin("trust").unwrap();
-    cmd.env("TRUST_HOME", home.path()).env("NO_COLOR", "1").env_remove("TRUST_KEY");
+/// The CLI with a scratch data dir, no color, and nothing leaking in from the
+/// developer's shell. Set these to your CLI's own variables.
+fn cli_cmd(home: &tempfile::TempDir) -> Bin {
+    let mut cmd = Bin::cargo_bin(BIN).unwrap();
+    cmd.env("NOTES_HOME", home.path()).env("NO_COLOR", "1").env_remove("NOTES_NOTEBOOK");
     cmd
 }
 
@@ -61,11 +68,11 @@ fn clap_definition_is_valid() {
     cli::Cli::command().debug_assert();
 }
 
-/// U7, U8: `trust --version` works and root help ends with examples.
+/// U7, U8: `--version` works and root help ends with examples.
 #[test]
 fn root_has_version_and_examples() {
     let root = cli::Cli::command();
-    assert!(root.get_version().is_some(), "trust --version must work");
+    assert!(root.get_version().is_some(), "{BIN} --version must work");
     let after = root.get_after_help().map(ToString::to_string).unwrap_or_default();
     assert!(after.contains("Examples:"), "root --help must end with examples");
 }
@@ -122,7 +129,7 @@ fn help_goes_to_stdout_and_exits_zero() {
     let home = tempfile::tempdir().unwrap();
     for (path, _) in commands() {
         for flag in ["--help", "-h"] {
-            let out = trust(&home).args(&path).arg(flag).output().unwrap();
+            let out = cli_cmd(&home).args(&path).arg(flag).output().unwrap();
             let at = format!("{} {flag}", name(&path));
             assert_eq!(out.status.code(), Some(0), "{at}: exit code");
             assert!(!out.stdout.is_empty(), "{at}: help must go to stdout");
@@ -137,7 +144,7 @@ fn help_goes_to_stdout_and_exits_zero() {
 fn usage_errors_exit_2_with_nothing_on_stdout() {
     let home = tempfile::tempdir().unwrap();
     for (path, _) in commands() {
-        let out = trust(&home).args(&path).arg("--no-such-flag").output().unwrap();
+        let out = cli_cmd(&home).args(&path).arg("--no-such-flag").output().unwrap();
         let at = name(&path);
         assert_eq!(out.status.code(), Some(2), "{at} --no-such-flag: clap usage errors exit 2");
         assert!(out.stdout.is_empty(), "{at}: stdout must stay clean for pipes");
@@ -157,8 +164,8 @@ fn bad_input_fails_cleanly() {
         if !reads_input {
             continue;
         }
-        for stdin in ["", "{\"source\":", "not json\n"] {
-            let out = trust(&home).args(&path).arg("-").write_stdin(stdin).output().unwrap();
+        for stdin in ["", "{\"title\":", "not json\n"] {
+            let out = cli_cmd(&home).args(&path).arg("-").write_stdin(stdin).output().unwrap();
             let at = format!("{} - <<< {stdin:?}", name(&path));
             assert!(!out.status.success(), "{at}: must fail");
             assert!(

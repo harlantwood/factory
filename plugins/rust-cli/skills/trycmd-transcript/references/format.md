@@ -8,27 +8,27 @@ Source: the trycmd 1.2.1 crate docs and `src/schema.rs`.
   `ignore`, or in any other language (`sh`, `json`), are skipped. That makes
   `sh` the right tag for pipelines kept as documentation.
 - `$ ` starts a command and `> ` continues it. The line is split with shlex,
-  so quote arguments that contain spaces: `$ trust key show "my key"`.
+  so quote arguments that contain spaces: `$ notes add --title "Buy milk"`.
 - Leading `KEY=value` words set env for that command:
-  `$ TRUST_KEY=bob trust atom -t x`.
+  `$ NOTES_NOTEBOOK=work notes list`.
 - `? <status>` sets the expected exit: a number, or `success` (default),
   `failed`, `interrupted`, `skipped`.
 - Everything up to the next `$` or the fence is the expected **stdout and
   stderr merged**. Use a `.toml` case to check the streams separately.
 - The first word is the binary name and resolves to the crate's `[[bin]]`
-  (`trust`).
+  (`notes`).
 - `<case>.in/` is the working directory. A `<case>.out/` dir (or
   `fs.sandbox = true`) makes trycmd copy `.in/` to a temp dir first. All
   commands in one `.md` share that sandbox, in order.
 - Files in `<case>.out/` other than `.keep` are compared with the sandbox
-  afterwards. For example, `first-rating.out/home/atoms.ndjson` would assert the
+  afterwards. For example, `first-note.out/home/notes.ndjson` would assert the
   store's contents.
 
 ## `.toml` cases
 
 ```toml
-bin.name = "trust"
-args = ["lens", "--topic", "sushi"]   # or one string: args = "lens --topic sushi"
+bin.name = "notes"
+args = ["list", "--tag", "food"]      # or one string: args = "list --tag food"
 status.code = 0                       # or: status = "success" | "failed"
 stdin = "..."                         # or a <case>.stdin file
 stdout = "..."                        # or a <case>.stdout file (absent = not checked)
@@ -38,8 +38,8 @@ binary = false                        # true: no newline/path normalization
 timeout = "10s"
 fs.sandbox = true
 fs.cwd = "sub/dir"                    # relative to the sandbox / .in dir
-env.add = { TRUST_KEY = "bob" }
-env.remove = ["TRUST_KEY"]
+env.add = { NOTES_NOTEBOOK = "work" }
+env.remove = ["NOTES_NOTEBOOK"]
 env.inherit = false                   # start from an empty environment
 ```
 
@@ -58,37 +58,38 @@ Register fixture identities once in the harness, so transcripts read like prose:
 
 ```rust
 trycmd::TestCases::new()
-    .insert_var("[FRIEND]", "did:key:z6MkiFx3YexsZgpWm4AZDVjNS5Zzh938m3qEdPApjE4VjMx1")
+    .insert_var("[SHARED]", "3f9a1c7e5b20")
     .unwrap()
     // ...
 ```
 
-Then `$ trust lens [FRIEND] --topic sushi` won't work: vars apply to
-*output*, not to commands. Write the literal DID in the command and
-`[FRIEND]` in the expected output.
+Then `$ notes show [SHARED]` won't work: vars apply to *output*, not to
+commands. Write the literal ID in the command and `[SHARED]` in the
+expected output.
 
 ## Workflow commands
 
 ```sh
-cargo test -p trustgraph-cli --test cli_transcripts                                     # all cases
-cargo test -p trustgraph-cli --test cli_transcripts -- cli_transcripts trycmd=lens        # filter by file name
-TRYCMD=dump cargo test -p trustgraph-cli --test cli_transcripts                          # actual output to dump/ (read, then delete; never commit)
+cargo test -p <cli-crate> --test cli_transcripts                                     # all cases
+cargo test -p <cli-crate> --test cli_transcripts -- cli_transcripts trycmd=import      # filter by file name
+TRYCMD=dump cargo test -p <cli-crate> --test cli_transcripts                          # actual output to dump/ (read, then delete; never commit)
 ```
 
 `TRYCMD=overwrite` rewrites expected output in place. **Human only.**
 
-## Gotchas found on trust
+## Gotchas found in practice
 
 - Output ends with `\n`, so put a blank line before the closing fence.
   Otherwise the expected text lacks the final newline and the case fails.
 - clap wraps `--help` to the terminal width (`wrap_help` is on). Under test
   there is no TTY, so match the first words of a help line plus `[..]` rather
   than the full wrapped text.
-- `trust` refuses to read a TTY stdin, but under trycmd stdin is never a TTY.
-  Without a `.stdin` file, input commands see empty input and fail with
-  `error: stdin: no input`, exit 1.
-- `trust key new` output contains a random DID. Sign fixtures with a fixed key
-  outside the test, and commit only the signed credential, never a secret key.
+- A CLI that refuses to read a TTY stdin still reads it under trycmd, where
+  stdin is never a TTY. Without a `.stdin` file, input commands see empty
+  input and fail (e.g. `error: stdin: no input`, exit 1).
+- Commands with random output (generated keys, UUIDs) can't be pinned in a
+  case. Make fixtures once outside the test with a fixed key or seed, and
+  commit only the output, never a secret key.
 
 ## insta for JSON
 
@@ -101,13 +102,12 @@ insta = { version = "1.49", features = ["json", "redactions"] }
 
 ```rust
 #[test]
-fn signed_atom_shape() {
-    let signed = /* credential::sign_atom(...) or parse `trust atom --sign` stdout */;
-    insta::assert_json_snapshot!(signed, {
-        ".issuer" => "[did]",
-        ".proof.verificationMethod" => "[did]#[key]",
-        ".proof.proofValue" => "[proofValue]",
-        ".proof.created" => "[created]",
+fn exported_note_shape() {
+    let note = /* core::export_note(...) or parse `notes export` stdout */;
+    insta::assert_json_snapshot!(note, {
+        ".id" => "[id]",
+        ".created" => "[created]",
+        ".sha256" => "[sha256]",
     });
 }
 ```

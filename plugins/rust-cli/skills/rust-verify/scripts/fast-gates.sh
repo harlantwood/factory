@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# L1 fast gates for a Rust workspace, mirroring trustgraph-rust-cli's CI.
+# L1 fast gates for a Rust workspace, mirroring a typical Rust CI.
 # Run from the repo root. Prints PASS / FAIL / SKIP per gate; exits 1 if any
 # gate failed. A SKIP is not a pass: report it.
 #
 #   bash fast-gates.sh            # all gates
 #   FAST_GATES_KEEP_GOING=0 bash fast-gates.sh   # stop at the first failure
+#
+# Project knobs (the project's CLAUDE.md or a project skill says what to set):
+#   FAST_GATES_SOLO="my-core"     crates to clippy alone with default features
+#                                 (catches code that only builds through feature
+#                                 unification with another crate)
+#   FAST_GATES_SCRIPTS="scripts/check-core-purity.sh"
+#                                 extra executable gates the project's CI runs
 set -uo pipefail
 
 export RUSTFLAGS="${RUSTFLAGS:--D warnings}"
@@ -44,10 +51,10 @@ summary() {
 
 gate fmt cargo fmt --all --check
 gate clippy cargo clippy --workspace --all-targets --locked
-if [ -d crates/trustgraph-core ]; then
-  # The core alone, default features: catches code that needs `random`.
-  gate clippy-core cargo clippy -p trustgraph-core --all-targets --locked
-fi
+read -r -a solo <<<"${FAST_GATES_SOLO:-}"
+for pkg in ${solo[@]+"${solo[@]}"}; do
+  gate "clippy-$pkg" cargo clippy -p "$pkg" --all-targets --locked
+done
 if has nextest; then
   gate test cargo nextest run --workspace --locked
   gate doctest cargo test --workspace --doc --locked # nextest skips doctests
@@ -55,9 +62,11 @@ else
   gate test cargo test --workspace --locked
 fi
 gate doc cargo doc --workspace --no-deps --locked
-if [ -x scripts/check-core-purity.sh ]; then
-  gate core-purity scripts/check-core-purity.sh
-fi
+read -r -a extra <<<"${FAST_GATES_SCRIPTS:-}"
+for script in ${extra[@]+"${extra[@]}"}; do
+  if [ -x "$script" ]; then gate "$(basename "$script" .sh)" "$script"
+  else skip "$(basename "$script" .sh)" "$script not found or not executable"; fi
+done
 if [ ! -f deny.toml ]; then skip deny "no deny.toml"
 elif has deny; then gate deny cargo deny check
 else skip deny "cargo-deny not installed; CI runs it"; fi
