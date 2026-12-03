@@ -1,0 +1,50 @@
+{
+  "description": "Factory guard rails. Blocks edits to frozen oracle and config paths (vectors, snapshots, CI, agent config, evals, build scripts), keeps tests append-only (no removed assertions, no #[ignore]), blocks dangerous shell commands (force push, push to main, merging or approving PRs, snapshot approval, credential reads, curl|sh), flags dependency changes for human review, and, when the repo opts in with .factory/stop-gate or $FACTORY_STOP_GATE, sends Claude back to work while the repo's fast gate fails. Set FACTORY_GUARD=off to disable for a session.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" protect-oracle",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" bash",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" dep-change",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" stop-gate",
+            "timeout": 960
+          }
+        ]
+      }
+    ]
+  }
+}

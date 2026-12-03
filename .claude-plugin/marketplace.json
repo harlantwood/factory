@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "factory",
+  "description": "An autonomous, self-improving software factory: pipeline, guard rails and stack craft as Claude Code plugins. Product repos install it and add their own project skills.",
+  "owner": {
+    "name": "harlantwood",
+    "url": "https://github.com/harlantwood"
+  },
+  "plugins": [
+    {
+      "name": "factory-core",
+      "description": "The factory pipeline: backlog, spec, build, verify, PR, retro, and the self-improvement loop, with guard hooks that keep the agent away from its own judges.",
+      "source": "./plugins/factory-core",
+      "category": "development"
+    },
+    {
+      "name": "rust-cli",
+      "description": "Rust command-line craft: building, testing (agent-proof verification stack), trying out, and UX-reviewing CLIs.",
+      "source": "./plugins/rust-cli",
+      "category": "development"
+    }
+  ]
+}

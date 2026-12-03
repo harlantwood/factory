@@ -1,0 +1,8 @@
+# The factory never merges its own changes. These paths are the factory's
+# judges and its guard rails: a human owner reviews every change to them.
+*                                   @harlantwood
+/evals/                             @harlantwood
+/plugins/*/hooks/                   @harlantwood
+/.github/                           @harlantwood
+/CODEOWNERS                         @harlantwood
+/templates/                         @harlantwood

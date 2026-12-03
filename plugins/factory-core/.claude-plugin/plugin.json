@@ -1,0 +1,12 @@
+{
+  "name": "factory-core",
+  "description": "The factory pipeline: backlog, spec, build, verify, PR, retro, and the self-improvement loop, with guard hooks that keep the agent away from its own judges.",
+  "version": "0.1.0",
+  "author": {
+    "name": "harlantwood",
+    "url": "https://github.com/harlantwood"
+  },
+  "homepage": "https://github.com/harlantwood/factory",
+  "repository": "https://github.com/harlantwood/factory",
+  "license": "Apache-2.0"
+}
