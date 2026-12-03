@@ -1,15 +1,14 @@
 # Factory
 
-An autonomous, self-improving software factory for [Trust Graph](https://trustgraph.net).
+An autonomous, self-improving software factory, packaged as Claude Code plugins.
 
 📊 **[Read the research report](https://harlantwood.github.io/factory/)**: what
 the best software factories do, and the decisions behind this one.
 
-The factory plans, builds, tests and proposes changes to Trust Graph's Rust
-command-line tools, starting with
-[`trustgraph/trustgraph-rust-cli`](https://github.com/trustgraph/trustgraph-rust-cli)
-(the `trust` CLI). It also improves its own skills and processes, under human
-review.
+The factory plans, builds, tests and proposes changes to the product repos
+that adopt it. It also improves its own skills and processes, under human
+review. It is project-agnostic: a product repo installs these plugins and
+overrides or complements them with its own project skills.
 
 ## How it works
 
@@ -21,8 +20,6 @@ review.
   reruns everything itself.
 - **Two loops.** The inner loop ships product changes; an outer loop turns
   retro learnings into small, benchmarked edits to the factory itself.
-- **Dogfoods Trust Graph.** Work is provenance-signed, and maintainers rate
-  the factory with Trust Atoms.
 
 ## What's here
 
@@ -32,7 +29,6 @@ This repo is a [Claude Code plugin marketplace](https://code.claude.com/docs/en/
 |---|---|
 | [`factory-core`](plugins/factory-core) | The pipeline, the self-improvement loop, and guard hooks |
 | [`rust-cli`](plugins/rust-cli) | Rust CLI craft: build, verify, try out, UX review |
-| [`trust-ecosystem`](plugins/trust-ecosystem) | W3C VC 2.0, DIDs, Trust over IP, and other trust-tech knowledge |
 
 Design notes: [threat model](docs/threat-model.md), [etiquette](docs/etiquette.md).
 

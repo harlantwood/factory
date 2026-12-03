@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "factory",
-  "description": "An autonomous, self-improving software factory for Trust Graph: pipeline, Rust CLI craft, and trust-ecosystem knowledge as Claude Code plugins.",
+  "description": "An autonomous, self-improving software factory: pipeline, guard rails and stack craft as Claude Code plugins. Product repos install it and add their own project skills.",
   "owner": {
     "name": "harlantwood",
     "url": "https://github.com/harlantwood"
@@ -17,12 +17,6 @@
       "name": "rust-cli",
       "description": "Rust command-line craft: building, testing (agent-proof verification stack), trying out, and UX-reviewing CLIs.",
       "source": "./plugins/rust-cli",
-      "category": "development"
-    },
-    {
-      "name": "trust-ecosystem",
-      "description": "Trust-ecosystem knowledge for Trust Graph: W3C Verifiable Credentials 2.0, DIDs (did:key, did:webvh), Bitstring Status List, Trust over IP (TSP, TRQP, KERI), LinkedClaims, Reputons, Nostr and AT Protocol trust signals.",
-      "source": "./plugins/trust-ecosystem",
       "category": "development"
     }
   ]
